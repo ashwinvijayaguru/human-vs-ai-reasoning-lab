@@ -1,0 +1,14 @@
+node_modules/
+.next/
+.local-db/
+.env
+.env.local
+.env.*.local
+coverage/
+playwright-report/
+test-results/
+exports/
+*.tsbuildinfo
+next-env.d.ts
+analysis/__pycache__/
+analysis/out/

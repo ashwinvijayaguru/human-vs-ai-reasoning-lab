@@ -1,0 +1,4 @@
+# Keep LF line endings in the repo on every OS (scripts, SQL, JSON seeds).
+* text=auto eol=lf
+*.png binary
+*.ico binary

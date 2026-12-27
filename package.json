@@ -13,9 +13,9 @@
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
     "lint": "next lint",
-    "db:local:start": "bash scripts/local-db.sh start",
-    "db:local:stop": "bash scripts/local-db.sh stop",
-    "db:local:reset": "bash scripts/local-db.sh reset",
+    "db:local:start": "node scripts/local-db.mjs start",
+    "db:local:stop": "node scripts/local-db.mjs stop",
+    "db:local:reset": "node scripts/local-db.mjs reset",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:seed": "tsx scripts/seed.ts",
     "baselines:generate": "tsx --conditions=react-server scripts/generate-baselines.ts",
@@ -30,7 +30,9 @@
     "test:e2e": "playwright test",
     "verify": "npm run typecheck && npm run test && npm run build",
     "db:migrate:local": "tsx scripts/migrate.ts --local-shim",
-    "setup:local": "bash scripts/local-db.sh start && tsx scripts/migrate.ts --local-shim && tsx scripts/seed.ts"
+    "setup:local": "node scripts/setup-env.mjs && node scripts/local-db.mjs start && tsx scripts/migrate.ts --local-shim && tsx scripts/seed.ts",
+    "setup:env": "node scripts/setup-env.mjs",
+    "db:local:status": "node scripts/local-db.mjs status"
   },
   "devDependencies": {
     "@playwright/test": "1.56.0",
@@ -73,5 +75,9 @@
     "next": {
       "postcss": "8.5.29"
     }
+  },
+  "allowScripts": {
+    "@tailwindcss/oxide@4.1.13": true,
+    "esbuild@0.25.12": true
   }
 }

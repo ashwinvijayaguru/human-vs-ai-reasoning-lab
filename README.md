@@ -40,31 +40,60 @@ hand-written simulations, labelled as such on every screen, stored with
 
 ## Run it locally
 
-Requirements: Node 20.18+ (tested on 22.22), PostgreSQL 16 binaries (`initdb`, `pg_ctl`, `psql`),
-and Python 3.10+ with pandas for the analysis scripts. Docker is **not** required.
+Requirements:
+- **Node 20.18+** (tested on 22.22);
+- **PostgreSQL 16 server tools** (`initdb`, `pg_ctl`);
+- Python 3.10+ with pandas, for the analysis scripts only.
 
-```bash
+Docker and bash are **not** needed. Every setup command is a Node script and works the same in Windows PowerShell, macOS, and Linux.
+
+### Windows (PowerShell)
+
+```powershell
+# 1. One-time: install PostgreSQL 16 (or use the installer from postgresql.org/download/windows)
+winget install -e --id PostgreSQL.PostgreSQL.16
+#    Open a NEW PowerShell window afterwards. If the tools still aren't found, point to them:
+#    $env:PGBIN = "C:\Program Files\PostgreSQL\16\bin"
+
+# 2. In the project folder
 npm ci
-cp .env.example .env.local          # defaults run demo mode
-echo "SESSION_SECRET=$(openssl rand -hex 32)" >> .env.local
-npm run setup:local                 # starts Postgres on :54329, applies migrations + local Supabase shim, seeds
-npm run dev                         # http://localhost:3000
+npm run setup:local      # creates .env.local + secret, starts Postgres on :54329, migrates, seeds
+npm run dev              # http://localhost:3000
 ```
 
-Run the checks:
+Notes for Windows:
+- The local database lives in `%LOCALAPPDATA%\reasoning-lab\pgdata`, outside OneDrive. Syncing a live database corrupts it.
+- It runs on port **54329**, so it never clashes with a PostgreSQL service the installer may have set up on 5432. You don't need that service's password.
+- Keep the project itself outside OneDrive if you can (for example `C:\Projects\reasoning-lab`). Syncing `node_modules` is slow, and `.env.local` will hold secrets.
+- Stop the database when you're done: `npm run db:local:stop`. Start it again with `npm run db:local:start`.
+- For the analysis scripts, use `python` instead of `python3`.
+
+### macOS / Linux
+
+```bash
+# macOS: brew install postgresql@16    ·    Ubuntu/Debian: sudo apt install postgresql-16
+npm ci
+npm run setup:local
+npm run dev
+```
+
+### Checks
 
 ```bash
 npm run typecheck
-npm test                            # Vitest: seed keys, validators, AI-safety and database/RLS tests
-npm run build && npm run test:e2e   # Playwright: leak, ownership, duplicates, keyboard, mobile, privacy
-python3 analysis/make_synthetic.py && python3 analysis/analyze.py analysis/out/synthetic.csv
+npm test                            # Vitest: seed keys, validators, AI-safety and database/RLS tests (needs the local DB running)
+npm run build
+npx playwright install chromium     # once
+npm run test:e2e                    # Playwright: leak, ownership, duplicates, keyboard, mobile, privacy
+python analysis/make_synthetic.py && python analysis/analyze.py analysis/out/synthetic.csv
 ```
 
 Other commands:
 
 | Command | What it does |
 |---|---|
-| `npm run db:local:reset` | wipe and recreate the local cluster |
+| `npm run setup:env` | create `.env.local` and a random `SESSION_SECRET` (safe to re-run; `node scripts/setup-env.mjs --rotate` replaces the secret) |
+| `npm run db:local:start` / `stop` / `status` / `reset` | manage the local database (`reset` wipes it) |
 | `npm run worker:once` | process due evaluation jobs (the manual retry worker) |
 | `npm run baselines:generate -- --dry-run` | print exactly what the solver model receives |
 | `npm run baselines:generate` / `npm run study:freeze` | live mode: precompute and freeze model baselines |
@@ -85,12 +114,4 @@ Deploying to Supabase and Vercel is covered in [`docs/deployment.md`](docs/deplo
 - [`docs/deployment.md`](docs/deployment.md): staging, production, migrations, monitoring, rollback, budget
 - [`docs/demo-script.md`](docs/demo-script.md): a three-minute demo
 - [`docs/review-checklist.md`](docs/review-checklist.md): what a human reviewer must check before recruitment
-- [`docs/contribution-log.md`](docs/contribution-log.md): who did what, including AI assistance
 - [`analysis/DATA_DICTIONARY.md`](analysis/DATA_DICTIONARY.md): every export column
-- [`CONTENT_PROVENANCE.md`](CONTENT_PROVENANCE.md): where problem content came from, and its licence
-
-## Licence
-
-Code: MIT ([`LICENSE`](LICENSE)). Problem content and simulated demo baselines: CC BY 4.0.
-See [`CONTENT_PROVENANCE.md`](CONTENT_PROVENANCE.md). Third-party licences are listed in
-[`docs/deployment.md`](docs/deployment.md#dependencies-and-licences). Re-check them before any release.
