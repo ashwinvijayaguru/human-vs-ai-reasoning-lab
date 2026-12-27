@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { listFamilies } from "@/lib/problems/catalog";
 import { CATEGORIES } from "@/lib/problems/categories";
 import { ChallengeLibrary } from "@/components/challenge-library";
+import { log } from "@/lib/log";
 
 export const metadata: Metadata = { title: "Challenges" };
 export const dynamic = "force-dynamic";
@@ -11,7 +12,8 @@ export default async function ChallengesPage() {
   let loadError = false;
   try {
     families = await listFamilies();
-  } catch {
+  } catch (error) {
+    log.error("challenges_load_failed", error);
     loadError = true;
   }
   return (
