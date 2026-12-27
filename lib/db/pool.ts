@@ -11,10 +11,15 @@ declare global {
 export function getPool(): Pool {
   if (!globalThis.__rlPool) {
     const e = env();
+    const sslCa = e.DATABASE_SSL_CA?.replace(/\\n/g, "\n");
+    const connectionUrl = new URL(e.DATABASE_URL);
+    if (sslCa) {
+      for (const key of ["sslmode", "sslcert", "sslkey", "sslrootcert"]) connectionUrl.searchParams.delete(key);
+    }
     globalThis.__rlPool = new Pool({
-      connectionString: e.DATABASE_URL,
+      connectionString: sslCa ? connectionUrl.toString() : e.DATABASE_URL,
       max: e.DATABASE_POOL_MAX,
-      ssl: e.DATABASE_SSL ? { rejectUnauthorized: true } : undefined,
+      ssl: e.DATABASE_SSL ? { rejectUnauthorized: true, ...(sslCa ? { ca: sslCa } : {}) } : undefined,
       idleTimeoutMillis: 10_000,
       statement_timeout: 15_000,
     });

@@ -57,6 +57,7 @@ If you prefer the official local stack, `supabase start` (needs Docker) also wor
 7. **Baselines:** `npm run baselines:generate -- --dry-run` (inspect the payload), then `npm run baselines:generate`, then `STUDY_VERSION=study-v1 npm run study:freeze`.
 8. **Host the app** (for example, Vercel with a Git integration).
    - Set the environment variables from `.env.example`: `APP_MODE=study`, `AUTH_PROVIDER=supabase`, `DATABASE_SSL=true`, and `DATABASE_URL` = the Supabase pooler (transaction mode) URL.
+   - If Node reports a certificate-chain error, download the database root certificate from Supabase (Database Settings → SSL Configuration) and set its PEM contents as `DATABASE_SSL_CA`. Certificate verification remains enabled.
    - `OPENAI_API_KEY`, `SUPABASE_SECRET_KEY`, `ADMIN_TOKEN`, `CRON_SECRET` and `EXPORT_SALT` are server-only. Never prefix them with `NEXT_PUBLIC_`.
 9. **Schedule the worker.** `vercel.json` calls `/api/admin/jobs/run` (protected by `CRON_SECRET`). Check how often your plan allows cron jobs to run. If it only allows daily runs, use an external scheduler or run `npm run worker:once` as needed. Participants can also press “Try again”.
 10. **Schedule retention.** Run `npm run retention:purge` daily, for example from a scheduled CI job with the production `DATABASE_URL` stored as a secret.

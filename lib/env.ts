@@ -19,6 +19,7 @@ const EnvSchema = z
     DATABASE_URL: z.string().url().default("postgresql://postgres@localhost:54329/reasoning_lab"),
     DATABASE_POOL_MAX: z.coerce.number().int().min(1).max(50).default(5),
     DATABASE_SSL: bool,
+    DATABASE_SSL_CA: z.string().optional(),
 
     AUTH_PROVIDER: z.enum(["local", "supabase"]).default("local"),
     SESSION_SECRET: z.string().min(32).optional(),
